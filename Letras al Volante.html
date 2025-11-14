@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letras al Volante</title>
+
+<!-- Tipografía Ubuntu -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Ubuntu', sans-serif;
+  background-color: #F2F2F2;
+  color: #1B2E4A;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Logo */
+.logo {
+  width: 200px;
+  margin-bottom: 15px;
+  display: block;
+}
+
+/* Contenedor tipo Game Container */
+.game-container {
+  background: #ffffff;
+  width: 100%;
+  max-width: 920px;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Título */
+h1 {
+  color: #1B2E4A;
+  font-size: 36px;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+/* Caja de instrucciones */
+#instrucciones {
+  background-color: rgba(85, 152, 239, 0.23);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Lista */
+#instrucciones ul {
+  text-align: left;
+  list-style: none;
+  margin-top: 12px;
+}
+
+/* Crucigrama */
+#container {
+  display: flex;
+  gap: 25px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+table {
+  border-collapse: collapse;
+  user-select: none;
+  background-color: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+td {
+  width: 38px;
+  height: 38px;
+  text-align: center;
+  vertical-align: middle;
+  border: 1px solid #ccc;
+  cursor: pointer;
+  font-weight: bold;
+  color: #1B2E4A;
+}
+
+td.correct {
+  background-color: #4CAF50;
+  color: white;
+}
+
+td.hover {
+  background-color: #F7B923;
+  color: #1B2E4A;
+}
+
+/* Palabras */
+#words div {
+  padding: 8px 12px;
+  background-color: rgba(85, 152, 239, 0.12);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+#words div.found {
+  background-color: rgba(76, 175, 80, 0.15);
+  color: #4CAF50;
+}
+
+/* Mensaje */
+#message {
+  margin-top: 15px;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* Botón */
+button {
+  margin-top: 10px;
+  padding: 10px 18px;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  background-color: #F7B923;
+  color: #ffffff;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background-color: #e67e00;
+}
+</style>
+</head>
+
+<body>
+
+<img src="https://i.postimg.cc/jjhKsB9K/logo.png" alt="Logo" class="logo">
+
+<div class="game-container">
+
+<h1>Letras al Volante</h1>
+
+<div id="instrucciones">
+  <p><strong>Encuentra las palabras relacionadas con la seguridad del motociclista.</strong></p><br>
+  <p><strong>¿Cómo jugar?</strong></p>
+  <ul>
+    <li>• Arrastra el dedo o el mouse sobre las letras para seleccionar una palabra.</li>
+    <li>• Si la palabra es correcta, se marcará en verde.</li>
+    <li>• Encuentra todas las palabras para ganar.</li>
+  </ul><br>
+  <p><strong>¡Buena suerte!</strong></p>
+</div>
+
+<div id="container">
+  <table id="crucigrama"></table>
+  <div>
+    <div id="words"></div>
+    <button onclick="reiniciar()">Reiniciar</button>
+    <div id="message"></div>
+  </div>
+</div>
+
+</div> <!-- Cierre game-container -->
+
+<script>
+const palabras = ["CASCO","CHALECO","KITDECARRETERA","ACEITE","FRENOS"];
+const filas = 10;
+const columnas = 15;
+let crucigrama = [];
+let seleccionTemporal = [];
+let wordPositions = [];
+let isDragging = false;
+
+function generarCrucigrama() {
+    crucigrama = Array(filas).fill().map(() => Array(columnas).fill(''));
+    wordPositions = [];
+    palabras.forEach(palabra=>{
+        let placed=false;
+        while(!placed){
+            const horizontal = Math.random()<0.5;
+            const startRow = Math.floor(Math.random()*filas);
+            const startCol = Math.floor(Math.random()*columnas);
+
+            if(horizontal && startCol+palabra.length<=columnas){
+                let conflict=false;
+                for(let i=0;i<palabra.length;i++){
+                    if(crucigrama[startRow][startCol+i]!=='' && crucigrama[startRow][startCol+i]!==palabra[i]){ conflict=true; break; }
+                }
+                if(!conflict){
+                    for(let i=0;i<palabra.length;i++) crucigrama[startRow][startCol+i]=palabra[i];
+                    wordPositions.push({palabra, coords:Array.from({length:palabra.length},(_,i)=>[startRow,startCol+i])});
+                    placed=true;
+                }
+            } else if(!horizontal && startRow+palabra.length<=filas){
+                let conflict=false;
+                for(let i=0;i<palabra.length;i++){
+                    if(crucigrama[startRow+i][startCol]!=='' && crucigrama[startRow+i][startCol]!==palabra[i]){ conflict=true; break; }
+                }
+                if(!conflict){
+                    for(let i=0;i<palabra.length;i++) crucigrama[startRow+i][startCol]=palabra[i];
+                    wordPositions.push({palabra, coords:Array.from({length:palabra.length},(_,i)=>[startRow+i,startCol])});
+                    placed=true;
+                }
+            }
+        }
+    });
+
+    for(let r=0;r<filas;r++)
+      for(let c=0;c<columnas;c++)
+        if(crucigrama[r][c]==='') crucigrama[r][c]=String.fromCharCode(65+Math.floor(Math.random()*26));
+
+    dibujarTabla();
+    mostrarPalabras();
+}
+
+function dibujarTabla(){
+    const table=document.getElementById("crucigrama");
+    table.innerHTML='';
+    for(let r=0;r<filas;r++){
+        const row=document.createElement('tr');
+        for(let c=0;c<columnas;c++){
+            const cell=document.createElement('td');
+            cell.textContent=crucigrama[r][c];
+            cell.dataset.row=r;
+            cell.dataset.col=c;
+
+            cell.onmousedown=()=>{isDragging=true; agregarTemporal(cell);}
+            cell.onmouseover=()=>{if(isDragging) agregarTemporal(cell);}
+            cell.onmouseup=()=>{isDragging=false; verificarSeleccion();}
+
+            cell.ontouchstart=()=>{isDragging=true; agregarTemporal(cell);}
+            cell.ontouchmove=(e)=>{
+                const touch=e.touches[0];
+                const element=document.elementFromPoint(touch.clientX,touch.clientY);
+                if(element && element.tagName==="TD") agregarTemporal(element);
+            }
+            cell.ontouchend=()=>{isDragging=false; verificarSeleccion();}
+
+            row.appendChild(cell);
+        }
+        table.appendChild(row);
+    }
+}
+
+function mostrarPalabras(){
+    const wordsDiv=document.getElementById("words");
+    wordsDiv.innerHTML='';
+    palabras.forEach(p=>{
+        const div=document.createElement('div');
+        div.textContent=p;
+        div.id='word-'+p;
+        wordsDiv.appendChild(div);
+    });
+}
+
+function agregarTemporal(cell){
+    const key=cell.dataset.row+'-'+cell.dataset.col;
+    if(!seleccionTemporal.includes(key)){
+        seleccionTemporal.push(key);
+        cell.classList.add('hover');
+    }
+}
+
+function verificarSeleccion(){
+    let marcada=false;
+    wordPositions.forEach(w=>{
+        const keys=w.coords.map(c=>c[0]+'-'+c[1]);
+        const match = keys.length===seleccionTemporal.length && keys.every(k=>seleccionTemporal.includes(k));
+        if(match){
+            keys.forEach(k=>{
+                const [r,c]=k.split('-').map(Number);
+                const cel=document.querySelector(`td[data-row="${r}"][data-col="${c}"]`);
+                cel.classList.add('correct');
+                cel.classList.remove('hover');
+            });
+            document.getElementById('word-'+w.palabra).classList.add('found');
+            marcada=true;
+        }
+    });
+
+    document.querySelectorAll('td.hover').forEach(c=>c.classList.remove('hover'));
+    seleccionTemporal=[];
+
+    const todasEncontradas = palabras.every(p => document.getElementById('word-'+p).classList.contains('found'));
+    if(todasEncontradas) document.getElementById('message').textContent='¡FELICIDADES! HAS ENCONTRADO TODAS LAS PALABRAS 🎉';
+}
+
+function reiniciar(){
+    seleccionTemporal=[];
+    document.getElementById('message').textContent='';
+    generarCrucigrama();
+}
+
+generarCrucigrama();
+</script>
+
+</body>
+</html>
